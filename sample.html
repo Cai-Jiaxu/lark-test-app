@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8">
+<title>Sample</title>
+<pre id="out"></pre>
+<script>
+  const out = document.getElementById('out');
+  out.textContent = JSON.stringify({
+    url: location.href,
+    referrer: document.referrer,
+    opener: !!window.opener,
+    inLark: /Lark|Feishu/i.test(navigator.userAgent),
+    topIsSelf: window.top === window.self
+  }, null, 2);
+</script>

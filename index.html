@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lark target tester</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font: 16px/1.4 system-ui, sans-serif; padding: 20px; }
+    a, button { display:block; margin: 10px 0; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; }
+    .box{border:1px solid #ddd;padding:12px;border-radius:8px}
+  </style>
+</head>
+<body>
+  <h1>Lark “target” behaviour test</h1>
+  <div class="box">
+    <div><strong>Environment:</strong>
+      <div id="env"></div>
+    </div>
+  </div>
+
+  <!-- Plain anchors (same-origin) -->
+  <h2>Anchors – same origin</h2>
+  <a href="./sample.html" target="_self">_self → ./sample.html</a>
+  <a href="./sample.html" target="_blank" rel="noopener">_blank → ./sample.html</a>
+  <a href="./sample.html" target="namedWin">named window → ./sample.html</a>
+
+  <!-- Cross-origin anchors -->
+  <h2>Anchors – cross origin</h2>
+  <a href="https://example.com" target="_self">_self → example.com</a>
+  <a href="https://example.com" target="_blank" rel="noopener">_blank → example.com</a>
+
+  <!-- window.open (must be user-initiated) -->
+  <h2>window.open</h2>
+  <button id="woBlank">window.open('_blank') → example.com</button>
+  <button id="woSelf">window.open('_self') → example.com</button>
+
+  <!-- Lark-specific ways to open links -->
+  <h2>Lark-specific</h2>
+  <button id="larkOpenLink">lark.biz.util.openLink('https://example.com')</button>
+
+  <!-- Desktop-only: force external browser -->
+  <h2>Force desktop browser</h2>
+  <a href="?lk_jump_to_browser=true">Reload this page with <code>lk_jump_to_browser=true</code></a>
+
+  <script>
+    // minimal environment dump
+    const isInLark = /Lark|Feishu/i.test(navigator.userAgent);
+    const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+    document.getElementById('env').textContent =
+      `UA: ${navigator.userAgent}
+       | in Lark: ${isInLark}
+       | mobile: ${isMobile}
+       | top===self: ${window.top === window.self}
+       | opener: ${!!window.opener}
+       | referrer: ${document.referrer}`;
+
+    // window.open tests
+    document.getElementById('woBlank').onclick = () => window.open('https://example.com', '_blank');
+    document.getElementById('woSelf').onclick  = () => window.open('https://example.com', '_self');
+
+    // Lark JSSDK (if available in client)
+    // Safely call only when Lark injects the API.
+    const tryOpenLink = () => {
+      const lark = window.lark || window.tt || window.h5sdk;
+      if (lark && lark.biz && lark.biz.util && lark.biz.util.openLink) {
+        lark.biz.util.openLink({ url: 'https://example.com', title: 'Example' });
+      } else {
+        alert('Lark JSAPI not detected – opening via window.open');
+        window.open('https://example.com', '_blank');
+      }
+    };
+    document.getElementById('larkOpenLink').onclick = tryOpenLink;
+  </script>
+</body>
+</html>
